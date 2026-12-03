@@ -1,2 +1,15 @@
 # devops-v2-rocky
-devops version rocky system
+
+Тестовый стенд на Rocky Linux 10 (Hyper-V). Собирал здесь базовый стек сервисов в Docker, настраивал проксирование, бэкапы и мониторинг.
+
+## Структура репозитория
+
+- `01-linux-admin` — базовая настройка Rocky Linux, сеть и доступ по SSH.
+- `02-bash-automation` — bash-скрипт для проверки доступности веб-сервера.
+- `03-docker-compose` — сборка своего образа Nginx через Dockerfile и запуск в Compose.
+- `04-docker-volumes` — связка PostgreSQL 16 и Adminer с сохранением данных в volume.
+- `05-docker-env` — вынос кредов от БД в `.env` (сам файл скрыт в `.gitignore`).
+- `06-nginx-proxy` — reverse proxy на 80 порту: `/` ведет на сайт, `/db/` — в Adminer.
+- `.github/workflows` — проверка синтаксиса `docker-compose.yml` и сборки Dockerfile при пуше в main.
+- `08-monitoring` — связка Prometheus, Node Exporter и Grafana для снятия метрик с хоста.
+- `09-db-backup` — скрипт ночного дампа базы через `pg_dump` по cron с удалением копий старше 7 дней.
