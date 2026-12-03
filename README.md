@@ -2,6 +2,18 @@
 
 Тестовый стенд на Rocky Linux 10 (Hyper-V). Собирал здесь базовый стек сервисов в Docker, настраивал проксирование, бэкапы и мониторинг.
 
+## Схема работы
+
+```mermaid
+flowchart LR
+    User[Браузер] --> Proxy[Nginx Reverse Proxy :80]
+    Proxy -->|/| Web[Web Site :80]
+    Proxy -->|/db/| Adminer[Adminer :8080]
+    Adminer --> DB[(PostgreSQL 16)]
+    Node[Node Exporter :9100] --> Prom[Prometheus :9090]
+    Prom --> Graf[Grafana :3000]
+```
+
 ## Структура репозитория
 
 - `01-linux-admin` — базовая настройка Rocky Linux, сеть и доступ по SSH.
@@ -13,3 +25,11 @@
 - `.github/workflows` — проверка синтаксиса `docker-compose.yml` и сборки Dockerfile при пуше в main.
 - `08-monitoring` — связка Prometheus, Node Exporter и Grafana для снятия метрик с хоста.
 - `09-db-backup` — скрипт ночного дампа базы через `pg_dump` по cron с удалением копий старше 7 дней.
+
+## Скриншоты стенда
+
+### Мониторинг хоста (Grafana + Node Exporter)
+![Grafana Dashboard](assets/grafana.png)
+
+### Управление базой данных (Adminer)
+![Adminer DB](assets/adminer.png)
