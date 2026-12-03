@@ -1,0 +1,25 @@
+name: Docker CI Check
+on:
+  push:
+    branches: [ main ]
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate all docker-compose.yml files
+        run: |
+          for file in $(find . -name "docker-compose.yml"); do
+            echo "Checking $file..."
+            dir=$(dirname "$file")
+            [ -f "$dir/.env.example" ] && cp "$dir/.env.example" "$dir/.env"
+            docker compose -f "$file" config -q
+          done
+      - name: Test build all Dockerfiles
+        run: |
+          for file in $(find . -name "Dockerfile"); do
+            echo "Building $file..."
+            dir=$(dirname "$file")
+            docker build -t test-image "$dir"
+          done
