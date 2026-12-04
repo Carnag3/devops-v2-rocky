@@ -1,0 +1,37 @@
+- name: Setup Rocky Linux and deploy stack
+  hosts: servers
+  become: yes
+  tasks:
+    - name: Add Docker repository
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/centos/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+
+    - name: Install Docker and Compose
+      ansible.builtin.dnf:
+        name:
+          - docker-ce
+          - docker-compose-plugin
+        state: present
+
+    - name: Start and enable Docker
+      ansible.builtin.systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/app
+        state: directory
+        mode: "0755"
+
+    - name: Copy docker-compose.yml to server
+      ansible.builtin.copy:
+        src: docker-compose.yml
+        dest: /opt/app/docker-compose.yml
+
+    - name: Start containers in background
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: /opt/app
