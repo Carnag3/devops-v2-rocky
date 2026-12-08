@@ -34,9 +34,10 @@ jobs:
 
           page=$(mktemp)
           trap 'rm -f "$page"' EXIT
-          status=$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
+          status=$(curl -fsS --retry 10 --retry-all-errors --retry-delay 1 \
             --max-time 5 -o "$page" -w '%{http_code}' http://127.0.0.1/)
 
           echo "HTTP $status"
           test "$status" = 200
           grep -Fx '<h1>My DevOps Site In Docker!</h1>' "$page"
+
