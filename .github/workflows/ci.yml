@@ -2,6 +2,8 @@ name: Docker CI Check
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 jobs:
   validate-and-build:
     runs-on: ubuntu-latest
@@ -23,3 +25,18 @@ jobs:
             dir=$(dirname "$file")
             docker build -t test-image "$dir"
           done
+      - name: Check homepage through Nginx
+        shell: bash
+        run: |
+          docker compose -p my-site -f 03-docker-compose/docker-compose.yml up -d --build web
+          docker compose -p db-project -f 04-docker-volumes/docker-compose.yml up -d adminer
+          docker compose -p proxy-project -f 06-nginx-proxy/docker-compose.yml up -d proxy
+
+          page=$(mktemp)
+          trap 'rm -f "$page"' EXIT
+          status=$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
+            --max-time 5 -o "$page" -w '%{http_code}' http://127.0.0.1/)
+
+          echo "HTTP $status"
+          test "$status" = 200
+          grep -Fx '<h1>My DevOps Site In Docker!</h1>' "$page"
