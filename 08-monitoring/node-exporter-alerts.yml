@@ -1,0 +1,9 @@
+groups:
+  - name: rocky-server-alerts
+    interval: 15s
+    rules:
+      - alert: NodeExporterDown
+        expr: up{job="rocky-server"} == 0
+        for: 1m
+        annotations:
+          summary: 'Prometheus cannot scrape {{ $labels.instance }}'

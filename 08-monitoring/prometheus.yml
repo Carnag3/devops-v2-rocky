@@ -9,3 +9,11 @@ scrape_configs:
   - job_name: 'rocky-server'
     static_configs:
       - targets: ['node-exporter:9100']
+
+rule_files:
+  - /etc/prometheus/node-exporter-alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']

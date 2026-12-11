@@ -1,0 +1,7 @@
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    user: "${ALERTMANAGER_UID:-1000}:${ALERTMANAGER_GID:-1000}"
+    volumes:
+      - "${HOME}/.config/alertmanager:/etc/alertmanager:ro,Z"
+      - "${HOME}/.local/share/alertmanager:/alertmanager:Z"
